@@ -1,0 +1,15 @@
+[project]
+name = "chess-coach"
+version = "0.1.0"
+description = "Data-driven chess game analysis with persistent player profiles and a Claude Code coaching agent"
+requires-python = ">=3.10"
+dependencies = ["chess>=1.10"]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[project.scripts]
+chesscoach = "chesscoach.cli:main"
+
+[tool.setuptools]
+packages = ["chesscoach"]

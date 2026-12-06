@@ -7,7 +7,7 @@ Analyze your chess games, find out how you really play, and get a concrete plan.
 - Rating-aware statistics: score vs Elo-expected, results by rating gap, color, time control, game length, how games end, per-opening tables with Wilson 95% intervals and evidence labels.
 - Stockfish analysis (optional but recommended): ACPL vs a rating-band reference, errors by phase and by time pressure, opening quality independent of results (eval after move 10), worst blunders with FENs.
 - Style "personality" profile (behavioral axes, archetype, strengths/weaknesses with evidence) and a prioritized improvement plan.
-- Persistent memory in `player_info/<username>/`: current repertoire and next-step repertoire, curated insights, stats history to track progress.
+- Persistent local memory in `player_info/<username>/` (git-ignored, never pushed): current repertoire and next-step repertoire, curated insights, stats history to track progress.
 - SCID vs. PC bridge: export filtered games as PGN and build `.si4` databases with `pgnscid`.
 
 ## Setup

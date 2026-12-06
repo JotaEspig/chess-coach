@@ -9,7 +9,6 @@
 - [ ] test
 - [ ] perf
 - [ ] chore
-- [ ] data (player_info)
 
 ## Changes
 -
@@ -23,7 +22,7 @@
 - [ ] Commits follow Conventional Commits
 - [ ] Tests added/updated for behavior changes
 - [ ] Docs updated (README / CLAUDE.md / agent prompt) if needed
-- [ ] No raw games, secrets or private data committed (`player_info/*/games/` stays ignored)
+- [ ] No secrets or player data committed (`player_info/` stays ignored)
 - [ ] Engine/benchmark claims are labeled with their limits
 
 ## Related issues

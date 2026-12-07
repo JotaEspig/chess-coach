@@ -17,8 +17,30 @@ python -m chesscoach doctor     # checks Stockfish / SCID vs. PC and prints inst
 ```
 Stockfish is required for engine analysis; SCID vs. PC is optional. Neither is installed for you.
 
-## Usage
-With Claude Code in this folder: ask the `chess-coach` agent, e.g. "analyze my games, username `foo`". Or by hand:
+## Using the agent
+1. Install [Claude Code](https://claude.com/claude-code), clone this repo and `cd` into it (the agent lives in `.claude/agents/chess-coach.md` and is picked up automatically).
+2. Run the setup above, and install Stockfish if `doctor` says it is missing.
+3. Start `claude` in the repo root and talk to the agent, either by naming it or by just describing the task:
+
+```text
+> Use the chess-coach agent to analyze my Chess.com games. My username is foo, I play mostly blitz.
+```
+You can also type `@` and pick `chess-coach (agent)`, or start a whole session as the agent with `claude --agent chess-coach`.
+
+What happens: the agent creates `player_info/foo/`, downloads and validates your games (count, time controls, date range, duplicates), runs Stockfish if available, and replies with your strengths, weaknesses, problem openings, when you tend to err, your playing-style profile and a prioritized improvement plan. Everything is saved, so next session it starts from your previous insights and shows your progress.
+
+More prompts to try:
+```text
+> Re-analyze foo using only games since 2026-06-01 and compare with last time.
+> Which of my openings as Black are actually costing me points? Check with the engine.
+> Design a new repertoire for me. I like imbalanced positions and can study 30 min per session.
+> Import this Lichess export (~/Downloads/lichess_foo.pgn.zip) and merge it with my games.
+> Export my Sicilian games to SCID vs. PC.
+```
+Stockfish missing? The agent will ask you to install it and continue without engine claims until you do.
+
+## Usage (CLI only)
+You can also run the toolkit by hand, without the agent:
 ```bash
 python -m chesscoach fetch foo --months 6
 python -m chesscoach engine foo --category blitz --since 2026-01-01 --max-games 40

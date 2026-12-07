@@ -35,3 +35,22 @@ def test_parse_and_stats():
 def test_wilson_bounds():
     lo, hi = wilson(5, 10)
     assert 0 < lo < 0.5 < hi < 1
+
+
+def test_database_catalog_and_paths(tmp_path):
+    import pytest
+    from chesscoach import database
+    p = database.target_path("kingbase2019", tmp_path)
+    assert p.name == "KingBase2019-pgn.zip" and p.parent == tmp_path
+    assert database.status("kingbase2019", tmp_path) == "not downloaded"
+    with pytest.raises(ValueError):
+        database.target_path("nope", tmp_path)
+    p.write_bytes(b"not a zip")
+    with pytest.raises(ValueError):
+        database.verify("kingbase2019", tmp_path)
+    assert "MISMATCH" in database.status("kingbase2019", tmp_path)
+
+
+def test_database_dir_is_gitignored():
+    from pathlib import Path
+    assert "databases/" in (Path(__file__).resolve().parent.parent / ".gitignore").read_text().split()

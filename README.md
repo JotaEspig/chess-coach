@@ -8,6 +8,7 @@ Analyze your chess games, find out how you really play, and get a concrete plan.
 - Stockfish analysis (optional but recommended): ACPL vs a rating-band reference, errors by phase and by time pressure, opening quality independent of results (eval after move 10), worst blunders with FENs.
 - Style "personality" profile (behavioral axes, archetype, strengths/weaknesses with evidence) and a prioritized improvement plan.
 - Persistent local memory in `player_info/<username>/` (git-ignored, never pushed): current repertoire and next-step repertoire, curated insights, stats history to track progress.
+- Optional reference database (`db` command): downloads a free master-game database (KingBase 2019) into the git-ignored `databases/` folder for opening study. Ask the agent: "download the KingBase database".
 - SCID vs. PC bridge: export filtered games as PGN and build `.si4` databases with `pgnscid`.
 
 ## Setup
@@ -46,6 +47,8 @@ python -m chesscoach fetch foo --months 6
 python -m chesscoach engine foo --category blitz --since 2026-01-01 --max-games 40
 python -m chesscoach analyze foo --category blitz --since 2026-01-01
 python -m chesscoach scid foo --color black --family Sicilian --convert
+python -m chesscoach db list              # available reference databases and download status
+python -m chesscoach db get kingbase2019  # ~459 MB zip into databases/ (git-ignored)
 ```
 Outputs: `player_info/foo/reports/<date>_analysis.md`, `stats.json`, `repertoire.md`, `insights.md`.
 

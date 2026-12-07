@@ -12,3 +12,6 @@ player_info/*
 *.sg4
 *.sn4
 .claude/settings.local.json
+
+# downloaded reference game databases (large, local only)
+databases/

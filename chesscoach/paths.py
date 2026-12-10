@@ -7,6 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PLAYER_INFO = ROOT / "player_info"
+DATABASES = ROOT / "databases"  # gitignored: large downloaded reference game databases
 
 _USER_RE = re.compile(r"^[A-Za-z0-9_.-]{2,40}$")
 

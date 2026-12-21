@@ -9,7 +9,7 @@ from collections import Counter
 from pathlib import Path
 
 from . import engine as eng
-from . import fetch, scid, store
+from . import database, fetch, scid, store
 from .engine_summary import summarize_engine
 from .games import import_games, load_games, save_games
 from .paths import PlayerDir
@@ -134,6 +134,25 @@ def cmd_status(a):
         print(f"  {'ok ' if f.exists() else 'MISSING'} {f.relative_to(pd.base.parent.parent)}")
 
 
+def cmd_db(a):
+    if a.action == "list":
+        for name, meta in database.CATALOG.items():
+            print(f"{name:18} {database.status(name):28} {meta['desc']}")
+        return
+    if not a.name:
+        sys.exit("Usage: db get <name> | db path <name> | db list")
+    try:
+        if a.action == "path":
+            print(database.target_path(a.name))
+            return
+        def prog(done, total):
+            print(f"\r  {done / 1e6:.0f}/{total / 1e6:.0f} MB", end="", flush=True)
+        dest = database.download(a.name, force=a.force, progress=prog)
+    except ValueError as e:
+        sys.exit(str(e))
+    print(f"\nSaved {dest} (git-ignored). Zips are read in memory, never extracted.")
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(prog="chesscoach")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -164,6 +183,8 @@ def main(argv=None):
     sp = add("scid", cmd_scid, "export games as PGN for SCID vs. PC (optionally convert with pgnscid)")
     sp.add_argument("player"); sp.add_argument("--category", default="all"); sp.add_argument("--color", choices=["white", "black"])
     sp.add_argument("--family"); sp.add_argument("--out"); sp.add_argument("--convert", action="store_true")
+    sp = add("db", cmd_db, "list / download free reference game databases into databases/ (git-ignored)")
+    sp.add_argument("action", choices=["list", "get", "path"]); sp.add_argument("name", nargs="?"); sp.add_argument("--force", action="store_true")
     sp = add("status", cmd_status, "show what is stored for a player")
     sp.add_argument("player")
     a = p.parse_args(argv)

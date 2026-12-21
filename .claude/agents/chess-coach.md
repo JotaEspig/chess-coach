@@ -26,7 +26,10 @@ Run from the repo root with the project virtualenv (`.venv/bin/python`) or any P
 | `python -m chesscoach engine <player> [--depth 12] [--max-games 40] [--category C] [--since D]` | Stockfish per-move analysis (cached) |
 | `python -m chesscoach analyze <player> [--category C] [--since D]` | Stats, style profile, report, persistence |
 | `python -m chesscoach scid <player> [--color --family --convert]` | Export games for SCID vs. PC / build `.si4` with `pgnscid` |
+| `python -m chesscoach db list` / `db get <name>` / `db path <name>` | List or download free reference game databases (e.g. `kingbase2019`) into git-ignored `databases/`; only when the user asks |
 | `python -m chesscoach status <player>` | What is stored |
+
+**Reference database (on request only):** when the user asks for a master/reference game database for opening study, run `db list`, check free disk space (`df -h .`), tell the user the size, and run `db get <name>` only after they pick one. Files live in `databases/` (git-ignored, never commit). Read zips in memory with `python -I` + `zipfile` + python-chess (never extract); label results as observed data from that database (master games, not the player's), flag small samples, and never send them to external services.
 
 If you need analysis the toolkit lacks, write a new script under `chesscoach/` (reusable) or the scratchpad (throwaway), and propose adding it to the toolkit if it's generally useful.
 

@@ -129,6 +129,11 @@ def build_profile(games: list[dict], engine_summary: dict | None = None) -> dict
         e = engine_summary
         if e.get("acpl_vs_band") == "above":
             add(weaknesses, "Error rate above typical for rating (engine)", f"ACPL {e['avg_acpl']} vs band {e['band']['acpl_range']}")
+        tm = e.get("time_management") or {}
+        tp_pct = tm.get("serious_errors_in_time_pressure_pct")
+        if tm.get("games") and tp_pct is not None and tp_pct >= 35 and tm["overall"]["serious_errors"] >= 10:
+            add(weaknesses, "Many mistakes come from time pressure (engine + clocks)",
+                f"{tp_pct}% of mistakes/blunders made in time pressure, {tm['overall']['serious_errors']} serious errors")
         if e.get("worst_phase"):
             add(weaknesses, f"Most mistakes happen in the {e['worst_phase']}", f"error share by phase: {e['errors_by_phase']}")
     return {"metrics": m, "axes": axes, "archetype": archetype(axes), "strengths": strengths, "weaknesses": weaknesses}
@@ -147,7 +152,8 @@ def improvement_plan(profile: dict, engine_summary: dict | None, stats: dict) ->
             "endgame": "Study basic endgames (rook endings, king+pawn, Lucena/Philidor) and play slower in simplified positions.",
         }
         plan.append({"focus": f"{worst} errors", "action": advice.get(worst, ""), "why": f"largest share of errors: {ph}"})
-    if axes.get("time_pressure_prone", 0) >= 45:
+    plan += (engine_summary or {}).get("time_management", {}).get("advice", [])
+    if axes.get("time_pressure_prone", 0) >= 45 and not any(p["focus"].startswith(("time pressure", "frequent time")) for p in plan):
         plan.append({"focus": "clock management", "action": "Set a per-move budget; play the first 10 moves from preparation within ~15% of the clock.", "why": f"time-pressure axis {axes['time_pressure_prone']}/100"})
     if (m.get("short_game_share_pct") or 0) >= 25 and (m.get("short_game_score_pct") or 100) < 50:
         plan.append({"focus": "early-game safety", "action": "Review every loss of 20 moves or fewer; classify as opening theory, tactic or plan error.", "why": f"{m['short_game_share_pct']}% short games at {m['short_game_score_pct']}%"})

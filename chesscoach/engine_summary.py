@@ -6,6 +6,7 @@ from collections import Counter, defaultdict
 from statistics import mean
 
 from .benchmarks import band_for
+from .timemgmt import summarize_time
 
 
 def summarize_engine(results: list[dict], games_by_id: dict, version: str, settings: str) -> dict:
@@ -35,9 +36,8 @@ def summarize_engine(results: list[dict], games_by_id: dict, version: str, setti
         ({"color": c, "family": f, "games": len(v), "avg_eval_move10_cp": round(mean(v))} for (c, f), v in fam.items() if len(v) >= 3),
         key=lambda x: x["avg_eval_move10_cp"],
     )
-    # time pressure vs errors
-    tp = [e for e in errs if e.get("clock") is not None]
-    low_clock = [e for e in tp if e["clock"] < 30]
+    # time pressure vs errors (thresholds scale with each game's time control)
+    time_mgmt = summarize_time(results, games_by_id)
     worst = max(share, key=share.get) if share else None
     worst_errs = sorted((e for e in errs if e["kind"] == "blunder"), key=lambda e: -e["cpl"])[:15]
     return {
@@ -45,7 +45,8 @@ def summarize_engine(results: list[dict], games_by_id: dict, version: str, setti
         "avg_acpl": avg, "band": band, "acpl_vs_band": pos,
         "blunders_per_game": blunders_per_game,
         "errors_by_kind": dict(by_kind), "errors_by_phase": share, "worst_phase": worst,
-        "serious_errors_with_low_clock_pct": round(100 * sum(e["kind"] in ("mistake", "blunder") for e in low_clock) / max(1, sum(e["kind"] in ("mistake", "blunder") for e in tp)), 1) if tp else None,
+        "serious_errors_with_low_clock_pct": time_mgmt.get("serious_errors_in_time_pressure_pct"),
+        "time_management": time_mgmt,
         "opening_eval_move10": opening_eval,
         "worst_blunders": [{"game": r_id, **e} for r_id, e in
                            [(next(r["id"] for r in results if e in r["errors"]), e) for e in worst_errs]],

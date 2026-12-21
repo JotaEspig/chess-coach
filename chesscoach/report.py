@@ -18,6 +18,29 @@ def _ci(r):
     return f"{r['ci95'][0]}-{r['ci95'][1]}"
 
 
+def _time_section(t: dict | None) -> list[str]:
+    if not t:
+        return []
+    if not t.get("games"):
+        return ["### Time management", f"_{t.get('note', 'No clock data.')}_", ""]
+    o = t["overall"]
+    L = ["### Time management (probable time-related errors)",
+         f"- Games with clock data: {t['games']} ({t['games_without_clock']} without); sample confidence: {o['confidence']} ({o['serious_errors']} mistakes+blunders)",
+         f"- Serious-error rate per move: **{o['rate_in_time_pressure_pct']}%** in time pressure vs **{o['rate_comfortable_pct']}%** with a comfortable clock "
+         f"(rushed moves: {o['rate_rushed_pct']}%, normal: {o['rate_normal_pct']}%)",
+         f"- Mistakes+blunders by probable cause: time pressure {t['serious_errors_in_time_pressure_pct']}%, rushed {t['serious_errors_rushed_pct']}%",
+         f"- Games reaching time pressure: {t['games_reaching_time_pressure_pct']}% (avg move: {t['avg_move_entering_time_pressure']}); "
+         f"time spent in first 10 moves: {t['avg_opening_time_pct_of_base']}% of base",
+         "", "| Time control | Moves | Serious errors | In time pressure | Rate TP % | Rate other % | Moves in TP % | Confidence |", "|---|---:|---:|---:|---:|---:|---:|---|"]
+    for c, b in t["by_category"].items():
+        L.append(f"| {c} | {b['moves']} | {b['serious_errors']} | {b['serious_in_time_pressure']} | {b['rate_in_time_pressure_pct']} | "
+                 f"{b['rate_comfortable_pct']} | {b['share_moves_in_time_pressure_pct']} | {b['confidence']} |")
+    L += ["", f"_{t['thresholds_note']} {t['caveat']}_", ""]
+    if t["advice"]:
+        L += ["Time-management coaching:"] + [f"- **{a['focus']}**: {a['action']} _(why: {a['why']})_" for a in t["advice"]] + [""]
+    return L
+
+
 def render(user: str, stats: dict, profile: dict, engine: dict | None, scope: dict) -> str:
     o = stats["overall"]
     L = [f"# Analysis - {user} ({dt.date.today().isoformat()})", ""]
@@ -45,7 +68,8 @@ def render(user: str, stats: dict, profile: dict, engine: dict | None, scope: di
               f"- Average centipawn loss: **{engine['avg_acpl']}**; rating band reference: {engine['band']} -> **{engine['acpl_vs_band']}** the typical range",
               f"- Blunders per game: {engine['blunders_per_game']}; errors: {engine['errors_by_kind']}",
               f"- Share of mistakes+blunders by phase: {engine['errors_by_phase']}",
-              f"- Serious errors made with <30s on the clock: {engine['serious_errors_with_low_clock_pct']}%", ""]
+              f"- Serious errors made in time pressure (threshold scaled to each time control): {engine['serious_errors_with_low_clock_pct']}%", ""]
+        L += _time_section(engine.get("time_management"))
         if engine["opening_eval_move10"]:
             rows = engine["opening_eval_move10"]
             L += ["### Opening quality independent of results (eval after move 10, your POV, centipawns)",

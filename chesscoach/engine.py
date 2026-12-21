@@ -12,6 +12,10 @@ import chess.engine
 import chess.pgn
 
 from .games import PIECE_VALUES
+from .timemgmt import parse_tc
+
+# Bump when the per-game result layout changes; older cached results are re-analyzed.
+RESULT_VERSION = 2
 
 INSTALL_HINTS = {
     "Linux": "Arch: `sudo pacman -S stockfish` | Debian/Ubuntu: `sudo apt install stockfish` | Fedora: `sudo dnf install stockfish`",
@@ -84,7 +88,10 @@ def analyze_game(engine: chess.engine.SimpleEngine, g: dict, limit: chess.engine
             continue
         info = engine.analyse(b, limit)
         evals.append(info["score"].relative.score(mate_score=1000))
-    moves, cpls, errors = 0, [], []
+    moves, cpls, errors, timing = 0, [], [], []
+    tc = parse_tc(g.get("time_control"))
+    base, inc = tc if tc else (None, 0)
+    prev_clock = float(base) if base else None  # my clock before my next move
     for i, n in enumerate(nodes):
         b = boards[i]
         if b.turn != me:
@@ -96,11 +103,15 @@ def analyze_game(engine: chess.engine.SimpleEngine, g: dict, limit: chess.engine
         moves += 1
         cpls.append(min(cpl, 500))
         kind = classify(wl)
+        clk = n.clock()
+        spent = round(max(0.0, prev_clock - clk + inc), 1) if clk is not None and prev_clock is not None else None
+        prev_clock = clk if clk is not None else prev_clock
+        timing.append([b.fullmove_number, clk, spent, kind])
         if kind:
             errors.append({
                 "move_no": b.fullmove_number, "san": b.san(n.move), "fen": b.fen(), "kind": kind,
                 "phase": phase_of(b), "cpl": cpl, "eval_before_cp": before,
-                "clock": n.clock(),
+                "clock": clk, "spent": spent,
             })
     # eval at the end of the opening (after move 10 of each side), from my point of view
     idx = min(20, len(boards) - 1)
@@ -110,6 +121,8 @@ def analyze_game(engine: chess.engine.SimpleEngine, g: dict, limit: chess.engine
         "acpl": round(sum(cpls) / len(cpls), 1) if cpls else None,
         "eval_move10_cp": max(-1000, min(1000, ev10)),
         "errors": errors,
+        "timing": timing,
+        "version": RESULT_VERSION,
     }
 
 
@@ -138,7 +151,7 @@ def run_analysis(games: list[dict], cache_path: Path, engine_path: str | None = 
         version = eng.id.get("name", "stockfish")
         for i, g in enumerate(todo, 1):
             key = (g["id"], settings)
-            if key in cache:
+            if key in cache and cache[key].get("version") == RESULT_VERSION:
                 results.append(cache[key])
                 continue
             r = analyze_game(eng, g, limit)
